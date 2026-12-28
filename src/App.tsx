@@ -2,10 +2,11 @@ import { useState } from 'react';
 import { Formik, Form } from 'formik';
 import Button from '@mui/material/Button';
 import { styled } from '@mui/material/styles';
-import { z } from 'zod';
 import { toFormikValidate } from 'zod-formik-adapter';
 import { FormikTextField } from './components/FormikTextField';
 import { FormikNumberField } from './components/FormikNumberField';
+import { schema, type Values } from './formSchema';
+import { parseInitialValues } from './parseInitialValues';
 
 const Page = styled('main')({
     'maxWidth': 440,
@@ -29,17 +30,11 @@ const Result = styled('section')({
     overflowWrap: 'anywhere',
 });
 
-const schema = z.object({
-    text: z.string().trim().min(1),
-    number: z.number().min(0),
-});
-
-type Values = { text?: string; number?: number };
 const values: Values = { number: -1 };
+const initialValues = parseInitialValues(schema.shape, values);
 
 export default function App() {
     const [submitted, setSubmitted] = useState<Values | null>(null);
-    const initialValues = schema.parse(values);
     return (
         <Page>
             <Title>Пример формы</Title>
