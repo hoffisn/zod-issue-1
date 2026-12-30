@@ -15,16 +15,16 @@ export function FormikTextField({
     helperText,
     ...restProps
 }: FormikTextFieldProps) {
-    const { field, helpers, error } = useFormField<string | undefined>(name);
+    const { field, clear, error } = useFormField<string>(name);
     const handleChange = useCallback(
         (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
             if (event.target.value === '') {
-                void helpers.setValue(undefined);
+                clear();
             } else {
                 field.onChange(event);
             }
         },
-        [field.onChange, helpers.setValue]
+        [clear, field.onChange]
     );
     return (
         <TextField

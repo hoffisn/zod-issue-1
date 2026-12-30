@@ -1,10 +1,19 @@
+import { useCallback } from 'react';
 import { useField, useFormikContext } from 'formik';
 
 export function useFormField<Value>(name: string) {
-    const [field, meta, helpers] = useField<Value>(name);
-    const { submitCount } = useFormikContext();
+    const [field, meta, { setValue }] = useField<Value | undefined>(name);
+    const { setValues } = useFormikContext<Record<string, unknown>>();
 
-    // При отправке в touched попадают только ключи текущего values.
-    const showError = meta.touched || submitCount > 0;
-    return { field, helpers, error: showError ? meta.error : undefined };
+    const clear = useCallback(() => {
+        // При обновлении одного поля Formik удаляет ключ со значением undefined.
+        void setValues((values) => ({ ...values, [name]: undefined }));
+    }, [name, setValues]);
+
+    return {
+        field,
+        setValue,
+        clear,
+        error: meta.touched ? meta.error : undefined,
+    };
 }

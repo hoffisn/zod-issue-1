@@ -16,7 +16,7 @@ export function FormikNumberField({
     helperText,
     ...restProps
 }: FormikNumberFieldProps) {
-    const { field, helpers, error } = useFormField<number | undefined>(name);
+    const { field, setValue, clear, error } = useFormField<number>(name);
     const [stringValue, setStringValue] = useState(() =>
         String(field.value ?? '')
     );
@@ -26,17 +26,17 @@ export function FormikNumberField({
             const normalizedValue = value.replace(/[^0-9.-]/g, '');
             setStringValue(normalizedValue);
             if (normalizedValue === '') {
-                helpers.setValue(undefined);
+                clear();
                 return;
             }
             const numberValue = z.coerce.number().safeParse(normalizedValue);
             if (numberValue.success) {
-                helpers.setValue(numberValue.data);
+                void setValue(numberValue.data);
                 return;
             }
-            helpers.setValue(NaN);
+            void setValue(NaN);
         },
-        [helpers.setValue]
+        [clear, setValue]
     );
     return (
         <TextField
