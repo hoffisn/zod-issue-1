@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type PropsWithChildren } from 'react';
 import { Formik, Form } from 'formik';
 import Button from '@mui/material/Button';
 import { styled } from '@mui/material/styles';
@@ -33,7 +33,7 @@ const Result = styled('section')({
 const values: Values = { number: -1 };
 const initialValues = parseInitialValues(schema.shape, values);
 
-export default function App() {
+export default function App({ children }: PropsWithChildren) {
     const [submitted, setSubmitted] = useState<Values | null>(null);
     return (
         <Page>
@@ -42,7 +42,10 @@ export default function App() {
             <Formik
                 initialValues={initialValues}
                 validate={toFormikValidate(schema)}
-                onSubmit={(values) => setSubmitted(values)}
+                onSubmit={(values, { setSubmitting }) => {
+                    setSubmitted(values);
+                    setSubmitting(false);
+                }}
             >
                 <StyledForm noValidate>
                     <FormikTextField name='text' label='Текст' fullWidth />
@@ -50,6 +53,7 @@ export default function App() {
                     <Button type='submit' variant='contained'>
                         Отправить
                     </Button>
+                    {children}
                 </StyledForm>
             </Formik>
             {submitted && (
