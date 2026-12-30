@@ -68,3 +68,31 @@ test('не заменяет успешный результат undefined исх
         note: undefined,
     });
 });
+
+test('после ошибки на выходе codec сохраняет строку и декодирует соседнее поле', () => {
+    const quantity = z.codec(z.string(), z.number().min(1), {
+        decode: Number,
+        encode: String,
+    });
+    const input = { first: '00', second: '12' };
+    const result = parseInitialValues(
+        { first: quantity, second: quantity },
+        input
+    );
+
+    assert.deepEqual(result, { first: '00', second: 12 });
+});
+
+test('ошибка после transform возвращает исходное значение до trim', () => {
+    const amount = z
+        .string()
+        .trim()
+        .transform(Number)
+        .pipe(z.number().positive());
+    const result = parseInitialValues(
+        { amount, title: z.string().trim() },
+        { amount: ' -2 ', title: ' Пример ' }
+    );
+
+    assert.deepEqual(result, { amount: ' -2 ', title: 'Пример' });
+});
